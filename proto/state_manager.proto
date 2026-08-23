@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package awsm;
+
+option go_package = "./awsm";
+
+// Agentic Workflow State Manager (AWSM) Service
+service StateManager {
+  // SaveState persists a complete state for a given workflow ID.
+  rpc SaveState(SaveStateRequest) returns (SaveStateResponse);
+
+  // GetState retrieves the last known complete state for a given workflow ID.
+  rpc GetState(GetStateRequest) returns (GetStateResponse);
+
+  // StreamStateUpdate allows an agent to stream incremental state updates.
+  // The service ensures consistency by buffering and applying updates atomically.
+  // If the stream is cancelled, the last successfully committed state
+  // (either the initial state or the last full update) is preserved.
+  rpc StreamStateUpdate(stream StreamStateUpdateRequest) returns (StreamStateUpdateResponse);
+}
+
+// Represents a full workflow state.
+message WorkflowState {
+  string workflow_id = 1;
+  map<string, string> data = 2; // Arbitrary key-value pairs for state
+  int64 timestamp = 3;         // UTC Unix timestamp
+}
+
+// SaveState RPC messages
+message SaveStateRequest {
+  WorkflowState state = 1;
+}
+
+message SaveStateResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// GetState RPC messages
+message GetStateRequest {
+  string workflow_id = 1;
+}
+
+message GetStateResponse {
+  WorkflowState state = 1;
+  bool found = 2;
+}
+
+// StreamStateUpdate RPC messages
+message StreamStateUpdateRequest {
+  string workflow_id = 1;
+  map<string, string> delta = 2; // Incremental changes to the state
+  bool is_final_update = 3;      // Indicates this is the last update in the stream
+}
+
+message StreamStateUpdateResponse {
+  bool success = 1;
+  string message = 2;
+  int64 committed_timestamp = 3; // Timestamp of the last successful commit
+}
