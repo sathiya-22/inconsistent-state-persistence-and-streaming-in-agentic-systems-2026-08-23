@@ -1,0 +1,1 @@
+- 2026-12-16: Added comprehensive unit test suite covering state persistence, retrieval, concurrent streaming updates, and cancellation resilience.
